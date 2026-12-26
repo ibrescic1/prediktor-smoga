@@ -3,6 +3,7 @@ from datetime import date, timedelta
 import pandas as pd
 import requests
 import joblib
+import time
 
 VARIJABLE = [
     "temperature_2m",
@@ -22,41 +23,50 @@ STANICE = {
     "vogosca": (27, 43.9000, 18.3420),
     "visoko": (22, 43.9900, 18.1800),
 }
+
+def pitaj(adresa, parametri):
+    for pokusaj in range(4):
+        try:
+            odgovor = requests.get(adresa, params=parametri, timeout=30)
+            odgovor.raise_for_status()
+            return odgovor.json()
+        except requests.RequestException:
+            if pokusaj == 3:
+                raise
+            time.sleep(2)
+
 def napravi_prognozu(naziv):
     sid, sirina, duzina = STANICE[naziv]
     danas = date.today()
     od = danas - timedelta(days=3)
 
-    odgovor = requests.get(
+    podaci = pitaj(
         "https://zrak.fhmzbih.gov.ba/rest/export/json",
-        params={
+        {
             "station": sid,
             "pollutant": 379,
             "aqdata_type": 0,
             "begin_date": f"{od:%d.%m.%Y}.",
             "end_date": f"{danas:%d.%m.%Y}.",
         },
-        timeout=30,
     )
-    odgovor.raise_for_status()
 
-    mjerenja = pd.DataFrame(odgovor.json())
+    mjerenja = pd.DataFrame(podaci)
+
     mjerenja = mjerenja[mjerenja["validity"] == "Valid"]
 
 
-    odgovor = requests.get(
+    podaci = pitaj(
         "https://api.open-meteo.com/v1/forecast",
-        params={
+        {
             "latitude": sirina, 
             "longitude": duzina,
             "hourly": ",".join(VARIJABLE),
             "forecast_days": 3,
         },
-        timeout=60,
     )
-    odgovor.raise_for_status()
 
-    vrijeme = pd.DataFrame(odgovor.json()["hourly"])
+    vrijeme = pd.DataFrame(podaci["hourly"])
 
     mjerenja["time"] = pd.to_datetime(mjerenja["time"]).dt.tz_localize("Europe/Sarajevo").dt.tz_convert("UTC")
     zrak = mjerenja.set_index("time")["value"]
