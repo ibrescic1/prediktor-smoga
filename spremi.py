@@ -1,0 +1,18 @@
+import time
+from pathlib import Path
+
+import pandas as pd
+from prognoza import napravi_prognozu, STANICE
+
+FAJL = Path("data/prognoze.csv")
+
+dijelovi = []
+for naziv in STANICE:
+    tabela = pd.DataFrame(napravi_prognozu(naziv))
+    tabela["stanica"] = naziv
+    dijelovi.append(tabela)
+    time.sleep(1)
+
+sve = pd.concat(dijelovi)
+sve.to_csv(FAJL, mode="a", header=not FAJL.exists(), index=False)
+print("Sacuvano", len(sve), "prognoza")

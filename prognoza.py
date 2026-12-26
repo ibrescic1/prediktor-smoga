@@ -91,5 +91,5 @@ def napravi_prognozu(naziv):
 
         ulaz = pd.DataFrame([red])[spremljeno["ulazi"]]
         prognoza = spremljeno["modeli"][h].predict(ulaz)[0]
-        rezultat.append({"vrijeme": lokalno.strftime("%d.%m. %H:%M"), "pm25": round(prognoza)})
+        rezultat.append({"sat_utc": cilj.isoformat(), "h": h, "vrijeme": lokalno.strftime("%d.%m. %H:%M"), "pm25": round(prognoza)})
     return rezultat
