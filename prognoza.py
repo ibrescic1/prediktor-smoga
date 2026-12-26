@@ -1,0 +1,76 @@
+from datetime import date, timedelta
+
+import pandas as pd
+import requests
+import joblib
+
+danas = date.today()
+od = danas - timedelta(days=3)
+
+odgovor = requests.get(
+    "https://zrak.fhmzbih.gov.ba/rest/export/json",
+    params={
+        "station": 22,
+        "pollutant": 379,
+        "aqdata_type": 0,
+        "begin_date": f"{od:%d.%m.%Y}.",
+        "end_date": f"{danas:%d.%m.%Y}.",
+    },
+    timeout=30,
+)
+odgovor.raise_for_status()
+
+mjerenja = pd.DataFrame(odgovor.json())
+mjerenja = mjerenja[mjerenja["validity"] == "Valid"]
+print(mjerenja.tail(3))
+
+VARIJABLE = [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "surface_pressure",
+    "precipitation",
+    "cloud_cover",
+]
+
+odgovor = requests.get(
+    "https://api.open-meteo.com/v1/forecast",
+    params={
+        "latitude": 43.9900, 
+        "longitude":18.1800,
+        "hourly": ",".join(VARIJABLE),
+        "forecast_days": 3,
+    },
+    timeout=60,
+)
+odgovor.raise_for_status()
+
+vrijeme = pd.DataFrame(odgovor.json()["hourly"])
+print(vrijeme.shape)
+print(vrijeme[["time", "temperature_2m", "wind_speed_10m"]].head(3))
+
+mjerenja["time"] = pd.to_datetime(mjerenja["time"]).dt.tz_localize("Europe/Sarajevo").dt.tz_convert("UTC")
+zrak = mjerenja.set_index("time")["value"]
+
+vrijeme["time"] = pd.to_datetime(vrijeme["time"]).dt.tz_localize("UTC")
+vrijeme = vrijeme.set_index("time")
+
+spremljeno = joblib.load("data/modeli.joblib")
+sada = zrak.index[-1]
+
+for h in range(1, 25):
+    cilj = sada + timedelta(hours=h)
+    lokalno = cilj.tz_convert("Europe/Sarajevo")
+
+    red = {"sada": zrak[sada]}
+    for k in [1, 3, 6, 12, 24]:
+        red[f"prije_{k}"] = zrak[sada - timedelta(hours=k)]
+    for v in VARIJABLE:
+        red[v + "_previous_day1"] = vrijeme.loc[cilj, v]
+    for s in range(24):
+        red[f"sat_{s}"] = float(s == lokalno.hour)
+
+    ulaz = pd.DataFrame([red])[spremljeno["ulazi"]]
+    prognoza = spremljeno["modeli"][h].predict(ulaz)[0]
+    print(lokalno.strftime("%d.%m. %H:%M"), round(prognoza))
