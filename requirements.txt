@@ -3,3 +3,5 @@ requests
 matplotlib
 scikit-learn
 lightgbm
+fastapi
+uvicorn
