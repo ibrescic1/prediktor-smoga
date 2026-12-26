@@ -1,5 +1,5 @@
-from fastapi import FastAPI
-from prognoza import napravi_prognozu
+from fastapi import FastAPI, HTTPException
+from prognoza import napravi_prognozu, STANICE
 
 app = FastAPI()
 
@@ -9,6 +9,8 @@ def pocetna():
     return {"poruka": "Prediktor smoga radi"}
 
 
-@app.get("/prognoza/visoko")
-def prognoza_visoko():
-    return {"stanica": "Visoko", "prognoza": napravi_prognozu()}
+@app.get("/prognoza/{stanica}")
+def prognoza(stanica):
+    if stanica not in STANICE:
+        raise HTTPException(status_code=404, detail="Nepoznata stanica")
+    return {"stanica": stanica, "prognoza": napravi_prognozu(stanica)}

@@ -15,14 +15,22 @@ VARIJABLE = [
 ]
 spremljeno = joblib.load("data/modeli.joblib")
 
-def napravi_prognozu():
+STANICE = {
+    "bjelave": (3, 43.8675, 18.4231),
+    "ilidza": (13, 43.8301, 18.3111),
+    "otoka": (12, 43.8484, 18.3637),
+    "vogosca": (27, 43.9000, 18.3420),
+    "visoko": (22, 43.9900, 18.1800),
+}
+def napravi_prognozu(naziv):
+    sid, sirina, duzina = STANICE[naziv]
     danas = date.today()
     od = danas - timedelta(days=3)
 
     odgovor = requests.get(
         "https://zrak.fhmzbih.gov.ba/rest/export/json",
         params={
-            "station": 22,
+            "station": sid,
             "pollutant": 379,
             "aqdata_type": 0,
             "begin_date": f"{od:%d.%m.%Y}.",
@@ -39,8 +47,8 @@ def napravi_prognozu():
     odgovor = requests.get(
         "https://api.open-meteo.com/v1/forecast",
         params={
-            "latitude": 43.9900, 
-            "longitude":18.1800,
+            "latitude": sirina, 
+            "longitude": duzina,
             "hourly": ",".join(VARIJABLE),
             "forecast_days": 3,
         },
