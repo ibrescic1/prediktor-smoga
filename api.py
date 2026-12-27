@@ -1,12 +1,14 @@
 from fastapi import FastAPI, HTTPException
 from prognoza import napravi_prognozu, STANICE
 from uporedi import izracunaj_tacnost
+from fastapi.responses import FileResponse
+
 app = FastAPI()
 
 
 @app.get("/")
 def pocetna():
-    return {"poruka": "Prediktor smoga radi"}
+    return FileResponse("web/index.html")
 
 
 @app.get("/prognoza/{stanica}")

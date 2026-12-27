@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="bs">
+
+<head>
+    <meta charset="utf-8">
+    <title>Prediktor smoga</title>
+</head>
+
+<body>
+    <h1>Prediktor smoga</h1>
+
+    <select id="stanica">
+        <option value="visoko">Visoko</option>
+        <option value="bjelave">Sarajevo Bjelave</option>
+        <option value="ilidza">Ilidža</option>
+        <option value="otoka">Otoka</option>
+        <option value="vogosca">Vogošća</option>
+    </select>
+
+    <ul id="lista"></ul>
+
+    <p>Izvor podataka: <a href="https://zrak.fhmzbih.gov.ba">Federalni hidrometeorološki zavod (FHMZ)</a></p>
+
+    <script>
+        const izbor = document.getElementById("stanica");
+        const lista = document.getElementById("lista");
+
+        async function prikazi() {
+            lista.innerHTML = "<li>Učitavam...</li>";
+            const odgovor = await fetch("/prognoza/" + izbor.value);
+            const podaci = await odgovor.json();
+
+            lista.innerHTML = "";
+            for (const red of podaci.prognoza) {
+                const stavka = document.createElement("li");
+                stavka.textContent = red.vrijeme + " → " + red.pm25 + " µg/m³";
+                lista.appendChild(stavka);
+            }
+        }
+
+        izbor.addEventListener("change", prikazi);
+        prikazi();
+    </script>
+</body>
+
+</html>
