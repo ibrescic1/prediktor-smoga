@@ -2,8 +2,10 @@ from fastapi import FastAPI, HTTPException
 from prognoza import napravi_prognozu, STANICE
 from uporedi import izracunaj_tacnost
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
+app.mount("/web", StaticFiles(directory="web"))
 
 
 @app.get("/")
