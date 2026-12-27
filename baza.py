@@ -41,6 +41,23 @@ def ucitaj_prognoze():
     tabela["sat_utc"] = pd.to_datetime(tabela["sat_utc"], utc=True)
     return tabela      
 
+def upisi_cams(tabela):
+    tabela = tabela.rename(columns={"time": "sat_utc"})
+    tabela["sat_utc"] = pd.to_datetime(tabela["sat_utc"], utc=True)
+    redovi = tabela[["stanica", "sat_utc", "spremljeno_utc", "pm2_5"]].values.tolist()
+
+    with spoji_se() as veza:
+        with veza.cursor() as kursor:
+            kursor.executemany(
+                """
+                INSERT INTO cams (stanica, sat_utc, spremljeno_utc, pm25)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT DO NOTHING
+                """,
+                redovi,
+            )
+            return kursor.rowcount
+        
 if __name__ == "__main__":
     with spoji_se() as veza:
         broj = veza.execute("SELECT COUNT(*) FROM prognoze").fetchone()[0]
