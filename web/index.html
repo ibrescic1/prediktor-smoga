@@ -22,6 +22,7 @@
     </div>
     <ul id="lista"></ul>
     <h2>Koliko griješimo</h2>
+    <p id="primjer"></p>
     <p id="tacnost">Računam...</p>
 
     <p>Izvor podataka: <a href="https://zrak.fhmzbih.gov.ba">Federalni hidrometeorološki zavod (FHMZ)</a></p>
@@ -82,6 +83,9 @@
             function prikaziTacnost() {
                 if (!tacnost) return;
                 const s = tacnost.po_stanici[izbor.value] || {};
+                const z = s.zadnje;
+                document.getElementById("primjer").textContent =
+                    "Za " + z.vrijeme + " predvidio je " + z.predvidio + ", a bilo je " + z.bilo + " µg/m³ (prognoza 6 sati ranije).";
                 document.getElementById("tacnost").textContent =
                     "Za ovu stanicu model u prosjeku griješi " + s.model + " µg/m³, a prosta prognoza \"ostaje kao sada\" " +
                     s.ostaje_kao_sada + " µg/m³. Za sve stanice zajedno: " + tacnost.model + " prema " +

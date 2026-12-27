@@ -48,10 +48,16 @@ def izracunaj_tacnost():
     
     po_stanici = {}
     for naziv, grupa in spojeno.groupby("stanica"):
+        zadnja = grupa[grupa["h"] == 6].sort_values("sat_utc").iloc[-1]
         po_stanici[naziv] = {
             "model": round(float(grupa["greska"].mean()), 1),
             "ostaje_kao_sada": round(float(grupa["greska_sada"].mean()), 1),
-        }
+            "zadnje": {
+                "vrijeme": zadnja["vrijeme"],
+                "predvidio": int(zadnja["pm25"]),
+                "bilo": round(float(zadnja["bilo"]), 1),
+            },
+    }
 
     return {
         "broj_prognoza": len(spojeno),
