@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 from prognoza import pitaj, STANICE
+from baza import upisi_cams
 
 FAJL = Path("data/cams_prognoze.csv")
 
@@ -30,6 +31,10 @@ def spremi_cams():
     sve = pd.concat(dijelovi)
     sve.to_csv(FAJL, mode="a", header=not FAJL.exists(), index=False)
     print("Sacuvano", len(sve), "CAMS prognoza")
+    try:
+        print("CAMS u bazu:", upisi_cams(sve))
+    except Exception as greska:
+        print("CAMS nije upisan u bazu:", repr(greska))
 
 
 if __name__ == "__main__":
