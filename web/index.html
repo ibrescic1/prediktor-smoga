@@ -21,6 +21,8 @@
         <canvas id="grafik"></canvas>
     </div>
     <ul id="lista"></ul>
+    <h2>Koliko griješimo</h2>
+    <p id="tacnost">Računam...</p>
 
     <p>Izvor podataka: <a href="https://zrak.fhmzbih.gov.ba">Federalni hidrometeorološki zavod (FHMZ)</a></p>
 
@@ -69,9 +71,16 @@
                 lista.appendChild(stavka);
             }
         }
-
+        async function prikaziTacnost() {
+            const odgovor = await fetch("/tacnost");
+            const t = await odgovor.json();
+            document.getElementById("tacnost").textContent =
+                "Naš model u prosjeku griješi " + t.model + " µg/m³, a prosta prognoza \"ostaje kao sada\" " +
+                t.ostaje_kao_sada + " µg/m³. Provjereno prognoza: " + t.broj_prognoza + ".";
+        }
         izbor.addEventListener("change", prikazi);
         prikazi();
+        prikaziTacnost();
     </script>
 </body>
 
