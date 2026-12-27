@@ -4,46 +4,60 @@ from datetime import date, timedelta
 
 from prognoza import pitaj, STANICE
 
-prognoze = pd.read_csv("data/prognoze.csv")
-print("Prije:", len(prognoze))
+def izracunaj_tacnost():
+    prognoze = pd.read_csv("data/prognoze.csv")
 
-prognoze = prognoze.drop_duplicates(subset=["stanica", "sat_utc", "h"])
-print("Poslije:", len(prognoze))
+    prognoze = prognoze.drop_duplicates(subset=["stanica", "sat_utc", "h"])
+    danas = date.today()
+    od = danas - timedelta(days=25)
 
-danas = date.today()
-od = danas - timedelta(days=25)
+    dijelovi = []
+    for naziv in STANICE:
+        sid = STANICE[naziv][0]
+        podaci = pitaj(
+            "https://zrak.fhmzbih.gov.ba/rest/export/json",
+            {
+                "station": sid,
+                "pollutant": 379,
+                "aqdata_type": 0,
+                "begin_date": f"{od:%d.%m.%Y}.",
+                "end_date": f"{danas:%d.%m.%Y}.",
+            },
+        )
+        tabela = pd.DataFrame(podaci)
+        tabela = tabela[tabela["validity"] == "Valid"]
+        tabela["sat_utc"] = pd.to_datetime(tabela["time"]).dt.tz_localize("Europe/Sarajevo").dt.tz_convert("UTC")
+        tabela["stanica"] = naziv
+        tabela["bilo"] = tabela["value"]
+        dijelovi.append(tabela[["stanica", "sat_utc", "bilo"]])
+        time.sleep(1)
 
-dijelovi = []
-for naziv in STANICE:
-    sid = STANICE[naziv][0]
-    podaci = pitaj(
-        "https://zrak.fhmzbih.gov.ba/rest/export/json",
-        {
-            "station": sid,
-            "pollutant": 379,
-            "aqdata_type": 0,
-            "begin_date": f"{od:%d.%m.%Y}.",
-            "end_date": f"{danas:%d.%m.%Y}.",
-        },
-    )
-    tabela = pd.DataFrame(podaci)
-    tabela = tabela[tabela["validity"] == "Valid"]
-    tabela["sat_utc"] = pd.to_datetime(tabela["time"]).dt.tz_localize("Europe/Sarajevo").dt.tz_convert("UTC")
-    tabela["stanica"] = naziv
-    tabela["bilo"] = tabela["value"]
-    dijelovi.append(tabela[["stanica", "sat_utc", "bilo"]])
-    time.sleep(1)
+    mjerenja = pd.concat(dijelovi)
 
-mjerenja = pd.concat(dijelovi)
-print("Mjerenja:", len(mjerenja))
-print(mjerenja.tail(3))
+    prognoze["sat_utc"] = pd.to_datetime(prognoze["sat_utc"])
 
-prognoze["sat_utc"] = pd.to_datetime(prognoze["sat_utc"])
+    spojeno = prognoze.merge(mjerenja, on=["stanica", "sat_utc"])
+    spojeno["greska"] = (spojeno["pm25"] - spojeno["bilo"]).abs()
 
-spojeno = prognoze.merge(mjerenja, on=["stanica", "sat_utc"])
-spojeno["greska"] = (spojeno["pm25"] - spojeno["bilo"]).abs()
+    spojeno["sat_prognoze"] = spojeno["sat_utc"] - pd.to_timedelta(spojeno["h"], unit="h")
 
-print("Spojeno:", len(spojeno))
-print("MAE:", spojeno["greska"].mean().round(1))
-print(spojeno.groupby("stanica")["greska"].mean().round(1))
-print(spojeno[["stanica", "vrijeme", "h", "pm25", "bilo", "greska"]].tail(3))
+    tada = mjerenja.rename(columns={"sat_utc": "sat_prognoze", "bilo": "sada"})
+    spojeno = spojeno.merge(tada, on=["stanica", "sat_prognoze"])
+
+    spojeno["greska_sada"] = (spojeno["sada"] - spojeno["bilo"]).abs()
+    
+    po_stanici = {}
+    for naziv, grupa in spojeno.groupby("stanica"):
+        po_stanici[naziv] = {
+            "model": round(float(grupa["greska"].mean()), 1),
+            "ostaje_kao_sada": round(float(grupa["greska_sada"].mean()), 1),
+        }
+
+    return {
+        "broj_prognoza": len(spojeno),
+        "model": round(float(spojeno["greska"].mean()), 1),
+        "ostaje_kao_sada": round(float(spojeno["greska_sada"].mean()), 1),
+        "po_stanici": po_stanici,
+    }   
+if __name__ == "__main__":
+    print(izracunaj_tacnost())
