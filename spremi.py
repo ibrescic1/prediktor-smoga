@@ -21,3 +21,8 @@ for naziv in STANICE:
 sve = pd.concat(dijelovi)
 sve.to_csv(FAJL, mode="a", header=not FAJL.exists(), index=False)
 print("Sacuvano", len(sve), "prognoza")
+
+try:
+    spremi_cams()
+except Exception as greska:
+    print("CAMS nije sacuvan:", repr(greska))
