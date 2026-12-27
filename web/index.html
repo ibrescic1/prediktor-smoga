@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Prediktor smoga</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
@@ -16,7 +17,9 @@
         <option value="otoka">Otoka</option>
         <option value="vogosca">Vogošća</option>
     </select>
-
+    <div style="max-width: 800px; height: 320px">
+        <canvas id="grafik"></canvas>
+    </div>
     <ul id="lista"></ul>
 
     <p>Izvor podataka: <a href="https://zrak.fhmzbih.gov.ba">Federalni hidrometeorološki zavod (FHMZ)</a></p>
@@ -24,11 +27,40 @@
     <script>
         const izbor = document.getElementById("stanica");
         const lista = document.getElementById("lista");
+        let grafik = null;
 
+        function nacrtaj(prognoza) {
+            if (grafik) grafik.destroy();
+            grafik = new Chart(document.getElementById("grafik"), {
+                type: "line",
+                data: {
+                    labels: prognoza.map(red => red.vrijeme),
+                    datasets: [{
+                        label: "PM2.5 (µg/m³)",
+                        data: prognoza.map(red => red.pm25),
+                        borderColor: "#2a78d6",
+                        backgroundColor: "#2a78d6",
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        pointHoverRadius: 5,
+                    }],
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+                        y: { beginAtZero: true, title: { display: true, text: "PM2.5 (µg/m³)" } },
+                    },
+                },
+            });
+        }
         async function prikazi() {
             lista.innerHTML = "<li>Učitavam...</li>";
             const odgovor = await fetch("/prognoza/" + izbor.value);
             const podaci = await odgovor.json();
+            nacrtaj(podaci.prognoza);
 
             lista.innerHTML = "";
             for (const red of podaci.prognoza) {
