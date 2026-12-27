@@ -70,6 +70,7 @@ def napravi_prognozu(naziv):
 
     mjerenja["time"] = pd.to_datetime(mjerenja["time"]).dt.tz_localize("Europe/Sarajevo").dt.tz_convert("UTC")
     zrak = mjerenja.set_index("time")["value"]
+    zrak = zrak.resample("h").mean().interpolate(limit=3).dropna()
 
     vrijeme["time"] = pd.to_datetime(vrijeme["time"]).dt.tz_localize("UTC")
     vrijeme = vrijeme.set_index("time")
