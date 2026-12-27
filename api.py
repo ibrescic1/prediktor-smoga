@@ -3,6 +3,7 @@ from prognoza import napravi_prognozu, STANICE
 from uporedi import izracunaj_tacnost
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from kes import iz_kesa
 
 app = FastAPI()
 app.mount("/web", StaticFiles(directory="web"))
@@ -17,8 +18,8 @@ def pocetna():
 def prognoza(stanica):
     if stanica not in STANICE:
         raise HTTPException(status_code=404, detail="Nepoznata stanica")
-    return {"stanica": stanica, "prognoza": napravi_prognozu(stanica)}
+    return {"stanica": stanica, "prognoza": iz_kesa(stanica, lambda: napravi_prognozu(stanica))}
 
 @app.get("/tacnost")
 def tacnost():
-    return izracunaj_tacnost()
+        return iz_kesa("tacnost", izracunaj_tacnost)
