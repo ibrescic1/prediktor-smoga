@@ -1,5 +1,6 @@
 import time
 from pathlib import Path
+from spremi_cams import spremi_cams
 
 import pandas as pd
 from prognoza import napravi_prognozu, STANICE
