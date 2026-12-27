@@ -5,3 +5,5 @@ scikit-learn
 lightgbm
 fastapi
 uvicorn
+psycopg[binary]
+python-dotenv
