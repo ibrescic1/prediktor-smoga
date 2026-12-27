@@ -8,7 +8,11 @@ FAJL = Path("data/prognoze.csv")
 
 dijelovi = []
 for naziv in STANICE:
-    tabela = pd.DataFrame(napravi_prognozu(naziv))
+    try:
+        tabela = pd.DataFrame(napravi_prognozu(naziv))
+    except Exception as greska:
+        print("Preskacem", naziv, repr(greska))
+        continue
     tabela["stanica"] = naziv
     dijelovi.append(tabela)
     time.sleep(1)
