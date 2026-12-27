@@ -1,13 +1,12 @@
 import pandas as pd
 import time
 from datetime import date, timedelta
+from baza import ucitaj_prognoze
 
 from prognoza import pitaj, STANICE
 
 def izracunaj_tacnost():
-    prognoze = pd.read_csv("data/prognoze.csv")
-
-    prognoze = prognoze.drop_duplicates(subset=["stanica", "sat_utc", "h"])
+    prognoze = ucitaj_prognoze()
     danas = date.today()
     od = danas - timedelta(days=25)
 
@@ -33,8 +32,6 @@ def izracunaj_tacnost():
         time.sleep(1)
 
     mjerenja = pd.concat(dijelovi)
-
-    prognoze["sat_utc"] = pd.to_datetime(prognoze["sat_utc"])
 
     spojeno = prognoze.merge(mjerenja, on=["stanica", "sat_utc"])
     spojeno["greska"] = (spojeno["pm25"] - spojeno["bilo"]).abs()

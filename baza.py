@@ -1,6 +1,7 @@
 import os
 
 import psycopg
+import pandas as pd
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -30,6 +31,16 @@ def upisi_prognoze(tabela):
             )
             return kursor.rowcount
         
+def ucitaj_prognoze():
+    with spoji_se() as veza:
+        redovi = veza.execute(
+            "SELECT stanica, sat_utc, h, vrijeme, pm25 FROM prognoze"
+        ).fetchall()
+
+    tabela = pd.DataFrame(redovi, columns=["stanica", "sat_utc", "h", "vrijeme", "pm25"])
+    tabela["sat_utc"] = pd.to_datetime(tabela["sat_utc"], utc=True)
+    return tabela      
+
 if __name__ == "__main__":
     with spoji_se() as veza:
         broj = veza.execute("SELECT COUNT(*) FROM prognoze").fetchone()[0]
