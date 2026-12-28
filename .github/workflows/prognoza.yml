@@ -1,0 +1,21 @@
+name: Prognoza svaki sat
+
+on:
+  schedule:
+    - cron: "35 * * * *"
+  workflow_dispatch:
+
+jobs:
+  prognoza:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Sarajevo
+      BAZA_URL: ${{ secrets.BAZA_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python spremi.py
