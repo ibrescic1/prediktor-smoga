@@ -58,6 +58,11 @@ function prikaziTacnost() {
     if (!tacnost) return;
     const s = tacnost.po_stanici[izbor.value] || {};
     const z = s.zadnje;
+    if (!z) {
+        document.getElementById("primjer").textContent = "";
+        document.getElementById("tacnost").textContent = "Za ovu stanicu još nema dovoljno provjerenih prognoza.";
+        return;
+    }
     document.getElementById("primjer").textContent =
         "Za " + z.vrijeme + " predvidio je " + z.predvidio + ", a bilo je " + z.bilo + " µg/m³ (prognoza 6 sati ranije).";
     document.getElementById("tacnost").textContent =

@@ -1,5 +1,6 @@
 const STANICE = {
     visoko: ["Visoko", 43.9900, 18.1800, "right"],
+    kakanj: ["Kakanj", 44.1240, 18.1150, "top"],
     vogosca: ["Vogošća", 43.9000, 18.3420, "top"],
     bjelave: ["Bjelave", 43.8675, 18.4231, "top"],
     otoka: ["Otoka", 43.8484, 18.3637, "bottom"],

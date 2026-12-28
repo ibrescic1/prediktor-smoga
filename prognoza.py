@@ -22,6 +22,7 @@ STANICE = {
     "otoka": (12, 43.8484, 18.3637),
     "vogosca": (27, 43.9000, 18.3420),
     "visoko": (22, 43.9900, 18.1800),
+    "kakanj": (29, 44.1240, 18.1150),
 }
 
 def pitaj(adresa, parametri):
@@ -71,7 +72,7 @@ def napravi_prognozu(naziv):
     mjerenja["time"] = pd.to_datetime(mjerenja["time"]).dt.tz_localize("Europe/Sarajevo").dt.tz_convert("UTC")
     zrak = mjerenja.set_index("time")["value"]
     zrak = popuni_rupe(zrak)
-    
+
     vrijeme["time"] = pd.to_datetime(vrijeme["time"]).dt.tz_localize("UTC")
     vrijeme = vrijeme.set_index("time")
 
