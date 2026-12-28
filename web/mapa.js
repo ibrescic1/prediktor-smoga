@@ -13,8 +13,6 @@ function boja(pm25) {
     if (pm25 <= 90) return "#ff5050";
     if (pm25 <= 140) return "#960032";
     return "#7d2181";
-
-    return "#7d2181";
 }
 
 async function oboji(krug, naziv, ime) {
