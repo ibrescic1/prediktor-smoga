@@ -1,7 +1,7 @@
 import pandas as pd
 import time
 from datetime import date, timedelta
-from baza import ucitaj_prognoze
+from baza import ucitaj_prognoze, ucitaj_cams
 
 from prognoza import pitaj, STANICE
 
@@ -42,7 +42,11 @@ def izracunaj_tacnost():
     spojeno = spojeno.merge(tada, on=["stanica", "sat_prognoze"])
 
     spojeno["greska_sada"] = (spojeno["sada"] - spojeno["bilo"]).abs()
-    
+
+    kljuc = ["stanica", "sat_utc", "sat_prognoze"]
+    sa_cams = spojeno.merge(ucitaj_cams()[kljuc + ["cams"]], on=kljuc)
+    sa_cams["greska_cams"] = (sa_cams["cams"] - sa_cams["bilo"]).abs()
+
     po_stanici = {}
     for naziv, grupa in spojeno.groupby("stanica"):
         zadnja = grupa[grupa["h"] == 6].sort_values("sat_utc").iloc[-1]
@@ -61,6 +65,11 @@ def izracunaj_tacnost():
         "model": round(float(spojeno["greska"].mean()), 1),
         "ostaje_kao_sada": round(float(spojeno["greska_sada"].mean()), 1),
         "po_stanici": po_stanici,
+        "cams": {
+        "broj_prognoza": len(sa_cams),
+        "model": round(float(sa_cams["greska"].mean()), 1),
+        "cams": round(float(sa_cams["greska_cams"].mean()), 1),
+        },
     }   
 if __name__ == "__main__":
     print(izracunaj_tacnost())
