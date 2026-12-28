@@ -51,6 +51,7 @@ async function ucitajTacnost() {
     const odgovor = await fetch("/tacnost");
     tacnost = await odgovor.json();
     prikaziTacnost();
+    prikaziCams();
 }
 
 function prikaziTacnost() {
@@ -65,6 +66,18 @@ function prikaziTacnost() {
         tacnost.ostaje_kao_sada + " (" + tacnost.broj_prognoza + " provjerenih prognoza).";
 }
 
+function prikaziCams() {
+    const tijelo = document.getElementById("cams");
+    for (const red of tacnost.cams.po_satima) {
+        const tr = document.createElement("tr");
+        for (const tekst of [red.sati, red.model.toFixed(1), red.cams.toFixed(1)]) {
+            const td = document.createElement("td");
+            td.textContent = tekst;
+            tr.appendChild(td);
+        }
+        tijelo.appendChild(tr);
+    }
+}
 
 izbor.addEventListener("change", prikazi);
 izbor.addEventListener("change", prikaziTacnost);

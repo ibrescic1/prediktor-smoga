@@ -52,3 +52,13 @@ summary {
     border: 1px solid #333;
     border-radius: 50%;
 }
+
+table {
+    border-collapse: collapse;
+}
+
+th,td {
+    padding: 8px 24px 8px 0;
+    text-align: left;
+    border-bottom: 1px solid #d0d7de;
+}
