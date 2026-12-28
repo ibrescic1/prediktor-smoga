@@ -29,3 +29,8 @@ summary {
     cursor: pointer;
     margin-top: 16px;
 }
+
+#mapa {
+    height: 420px;
+    margin-bottom: 16px;
+}
