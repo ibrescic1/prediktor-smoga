@@ -11,7 +11,7 @@ Potaknut sve većim problemom u okruženju, odlučio sam se za ovaj projekat, ka
 ## Ograničenja
 Model podcjenjuje nagle skokove zagađenja. Kad u Visokom pređe 150 µg/m³, prognoza je u prosjeku preniska.
 
-Greške su veće u Kakanju nego na ostalim stanicama. Tamo su elektrana, cementara i rudnik, a model ne zna kada oni rade.
+Greške su veće u Kaknju nego na ostalim stanicama. Tamo su elektrana, cementara i rudnik, a model ne zna kada oni rade.
 
 ## Izvori podataka
 - Izvor podataka: Federalni hidrometeorološki zavod (FHMZ), https://zrak.fhmzbih.gov.ba
