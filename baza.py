@@ -72,7 +72,23 @@ def ucitaj_cams():
     tabela["spremljeno_utc"] = pd.to_datetime(tabela["spremljeno_utc"], utc=True)
     tabela["sat_prognoze"] = tabela["spremljeno_utc"].dt.floor("h")
     return tabela.drop_duplicates(["stanica", "sat_utc", "sat_prognoze"])
-        
+
+
+def zadnja_prognoza(stanica):
+    with spoji_se() as veza:
+        redovi = veza.execute(
+            """
+            SELECT sat_utc, h, vrijeme, pm25 FROM prognoze
+            WHERE stanica = %s
+            ORDER BY sat_utc - h * interval '1 hour' DESC, h
+            LIMIT 24
+            """,
+            [stanica],
+        ).fetchall()
+
+    return [{"sat_utc": r[0], "h": r[1], "vrijeme": r[2], "pm25": r[3]} for r in redovi]
+
+
 if __name__ == "__main__":
     with spoji_se() as veza:
         broj = veza.execute("SELECT COUNT(*) FROM prognoze").fetchone()[0]
