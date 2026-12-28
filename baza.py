@@ -6,8 +6,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-
 def spoji_se():
+    adresa = os.environ.get("BAZA_URL")
+    if adresa:
+        return psycopg.connect(adresa)
+
     return psycopg.connect(
         host=os.environ.get("BAZA_HOST", "localhost"),
         dbname="smog",
