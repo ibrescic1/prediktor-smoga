@@ -1,0 +1,8 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8001:8000"
+    env_file: .env
+    environment:
+      BAZA_HOST: host.docker.internal

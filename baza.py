@@ -9,7 +9,7 @@ load_dotenv()
 
 def spoji_se():
     return psycopg.connect(
-        host="localhost",
+        host=os.environ.get("BAZA_HOST", "localhost"),
         dbname="smog",
         user="postgres",
         password=os.environ["BAZA_LOZINKA"],
