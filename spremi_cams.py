@@ -31,10 +31,7 @@ def spremi_cams():
     sve = pd.concat(dijelovi)
     sve.to_csv(FAJL, mode="a", header=not FAJL.exists(), index=False)
     print("Sacuvano", len(sve), "CAMS prognoza")
-    try:
-        print("CAMS u bazu:", upisi_cams(sve))
-    except Exception as greska:
-        print("CAMS nije upisan u bazu:", repr(greska))
+    print("CAMS u bazu:", upisi_cams(sve))
 
 
 if __name__ == "__main__":
