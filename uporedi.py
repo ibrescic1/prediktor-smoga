@@ -46,6 +46,16 @@ def izracunaj_tacnost():
     kljuc = ["stanica", "sat_utc", "sat_prognoze"]
     sa_cams = spojeno.merge(ucitaj_cams()[kljuc + ["cams"]], on=kljuc)
     sa_cams["greska_cams"] = (sa_cams["cams"] - sa_cams["bilo"]).abs()
+    po_satima = []
+
+    for od_h, do_h in [(1, 6), (7, 12), (13, 18), (19, 24)]:
+        dio = sa_cams[sa_cams["h"].between(od_h, do_h)]
+        po_satima.append({
+            "sati": f"{od_h}–{do_h}",
+            "broj_prognoza": len(dio),
+            "model": round(float(dio["greska"].mean()), 1),
+            "cams": round(float(dio["greska_cams"].mean()), 1),
+        })
 
     po_stanici = {}
     for naziv, grupa in spojeno.groupby("stanica"):
@@ -66,9 +76,10 @@ def izracunaj_tacnost():
         "ostaje_kao_sada": round(float(spojeno["greska_sada"].mean()), 1),
         "po_stanici": po_stanici,
         "cams": {
-        "broj_prognoza": len(sa_cams),
-        "model": round(float(sa_cams["greska"].mean()), 1),
-        "cams": round(float(sa_cams["greska_cams"].mean()), 1),
+            "broj_prognoza": len(sa_cams),
+            "model": round(float(sa_cams["greska"].mean()), 1),
+            "cams": round(float(sa_cams["greska_cams"].mean()), 1),
+            "po_satima": po_satima
         },
     }   
 if __name__ == "__main__":
