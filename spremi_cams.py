@@ -24,7 +24,7 @@ def spremi_cams():
         )
         tabela = pd.DataFrame(podaci["hourly"])
         tabela["stanica"] = naziv
-        tabela["spremljeno_utc"] = pd.Timestamp.now(tz="UTC").floor("s")
+        tabela["spremljeno_utc"] = pd.Timestamp.now(tz="UTC").floor("h")        
         dijelovi.append(tabela)
         time.sleep(1)
 
