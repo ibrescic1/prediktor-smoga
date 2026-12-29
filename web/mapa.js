@@ -1,8 +1,8 @@
 const STANICE = {
     visoko: ["Visoko", 43.9900, 18.1800, "right"],
     kakanj: ["Kakanj", 44.1240, 18.1150, "top"],
-    vogosca: ["Vogošća", 43.9000, 18.3420, "top"],
-    bjelave: ["Bjelave", 43.8675, 18.4231, "top"],
+    vogosca: ["Vogošća", 43.9000, 18.3420, "left"],
+    bjelave: ["Bjelave", 43.8675, 18.4231, "right"],
     otoka: ["Otoka", 43.8484, 18.3637, "bottom"],
     ilidza: ["Ilidža", 43.8301, 18.3111, "left"],
 };
@@ -20,8 +20,9 @@ async function oboji(krug, naziv, ime) {
     const odgovor = await fetch("/prognoza/" + naziv);
     const podaci = await odgovor.json();
     const pm25 = podaci.prognoza[0].pm25;
+    const sat = podaci.prognoza[0].vrijeme.split(" ")[1];
     krug.setStyle({ fillColor: boja(pm25) });
-    krug.setTooltipContent(ime + ": " + pm25);
+    krug.setTooltipContent(ime + ": " + pm25 + "<br>u " + sat);
 }
 
 const mapa = L.map("mapa");
