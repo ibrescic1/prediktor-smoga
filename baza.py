@@ -3,6 +3,7 @@ import os
 import psycopg
 import pandas as pd
 from dotenv import load_dotenv
+from psycopg.types.json import Jsonb
 
 load_dotenv()
 
@@ -88,6 +89,18 @@ def zadnja_prognoza(stanica):
 
     return [{"sat_utc": r[0], "h": r[1], "vrijeme": r[2], "pm25": r[3]} for r in redovi]
 
+def upisi_tacnost(rezultat):
+    with spoji_se() as veza:
+        veza.execute("INSERT INTO tacnost (rezultat) VALUES (%s)", [Jsonb(rezultat)])
+
+
+def zadnja_tacnost():
+    with spoji_se() as veza:
+        red = veza.execute(
+            "SELECT rezultat FROM tacnost ORDER BY izracunato_utc DESC LIMIT 1"
+        ).fetchone()
+
+    return red[0]
 
 if __name__ == "__main__":
     with spoji_se() as veza:

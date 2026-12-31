@@ -2,8 +2,8 @@ import time
 import sys
 from pathlib import Path
 from spremi_cams import spremi_cams
-from baza import upisi_prognoze
-
+from baza import upisi_prognoze, upisi_tacnost
+from uporedi import izracunaj_tacnost
 import pandas as pd
 from prognoza import napravi_prognozu, STANICE
 
@@ -36,6 +36,13 @@ try:
     spremi_cams()
 except Exception as greska:
     print("CAMS nije sacuvan:", repr(greska))
+    greske += 1
+
+try:
+    upisi_tacnost(izracunaj_tacnost())
+    print("Tacnost upisana")
+except Exception as greska:
+    print("Tacnost nije upisana:", repr(greska))
     greske += 1
 
 if greske:

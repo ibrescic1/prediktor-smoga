@@ -1,10 +1,9 @@
 from fastapi import FastAPI, HTTPException
 from prognoza import STANICE
-from uporedi import izracunaj_tacnost
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from kes import iz_kesa
-from baza import zadnja_prognoza
+from baza import zadnja_prognoza, zadnja_tacnost
 
 app = FastAPI()
 app.mount("/web", StaticFiles(directory="web"))
@@ -23,4 +22,4 @@ def prognoza(stanica):
 
 @app.get("/tacnost")
 def tacnost():
-        return iz_kesa("tacnost", izracunaj_tacnost)
+    return iz_kesa("tacnost", zadnja_tacnost)
