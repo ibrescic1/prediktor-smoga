@@ -26,15 +26,15 @@ STANICE = {
 }
 
 def pitaj(adresa, parametri):
-    for pokusaj in range(4):
+    for pokusaj in range(8):
         try:
-            odgovor = requests.get(adresa, params=parametri, timeout=30)
+            odgovor = requests.get(adresa, params=parametri, timeout=10)
             odgovor.raise_for_status()
             return odgovor.json()
         except requests.RequestException:
-            if pokusaj == 3:
+            if pokusaj == 7:
                 raise
-            time.sleep(2)
+            time.sleep(5)
 
 def napravi_prognozu(naziv):
     sid, sirina, duzina = STANICE[naziv]
