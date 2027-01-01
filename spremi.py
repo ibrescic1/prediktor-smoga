@@ -22,15 +22,16 @@ for naziv in STANICE:
     dijelovi.append(tabela)
     time.sleep(1)
 
-sve = pd.concat(dijelovi)
-sve.to_csv(FAJL, mode="a", header=not FAJL.exists(), index=False)
-print("Sacuvano", len(sve), "prognoza")
+if dijelovi:
+    sve = pd.concat(dijelovi)
+    sve.to_csv(FAJL, mode="a", header=not FAJL.exists(), index=False)
+    print("Sacuvano", len(sve), "prognoza")
 
-try:
-    print("U bazu:", upisi_prognoze(sve))
-except Exception as greska:
-    print("Baza nije upisana:", repr(greska))
-    greske += 1
+    try:
+        print("U bazu:", upisi_prognoze(sve))
+    except Exception as greska:
+        print("Baza nije upisana:", repr(greska))
+        greske += 1
 
 try:
     spremi_cams()
